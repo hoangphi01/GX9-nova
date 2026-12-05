@@ -16,9 +16,9 @@ firmware add-on for the Lumix **GX80/GX85/GX7 Mark II** (model `MC262`, fw 1.2/1
 
 | | |
 |---|---|
-| **Done** | Forked, cloned, renamed fork to `GX9-nova`. Studied how NOVA was built from the GX80 firmware (install prep + runtime hooks + v1.2→v1.3 port method). Statically analysed `GX9__V15.bin`. Identified how the AES key is obtained and mapped the GX9 specifics from community research. |
-| **Blocked on** | The **GX9 AES-5 content key** — needed to decrypt `program`/`postboot*`. Cannot be obtained purely offline; needs a GX9 body over USB service mode, or a published key/dump. |
-| **Next step** | (a) Hunt for a community-published GX9 key / RAM dump; else (b) with a GX9 body, read decrypted RAM over `04da:2370` near RAM `0x84750284` (adjust for fw 1.5.1) and lift the 16-byte key; verify with the plaintext-SHA-256 oracle. |
+| **Done** | Forked, cloned, renamed fork to `GX9-nova`. Studied how NOVA was built from the GX80 firmware. Statically analysed `GX9__V15.bin` (`developer/tools/gx9/`). **Built + ran the NOVA PC simulator** (renders correctly → portable-C half ports unchanged). Found the community GX9 work (flickering-star): GX9 1.4+1.5 fully decoded, key location + fingerprint known. Wrote `sdk/gx9.h` skeleton + re-discovery checklist. |
+| **Blocked on** | The **GX9 AES-5 key value**. It is confirmed at RAM `0x84750284` and verified by fingerprint `527bb069…`, but **no one has published the 16 bytes**. Still needs a GX9 body over USB service mode, or someone's dump. |
+| **Next step** | (a) Try to obtain the key value (ask flickering-star circles / find a dump); else (b) with a GX9 body, dump RAM over `04da:2370` near `0x84750284` and run `gx9_findkey.py` (fingerprint + oracle). Then decrypt `program` and start `sdk/gx9.h`. |
 
 ## Key facts established
 - **GX9 UPD container == GX80's** → installer packaging/verify/sign machinery reuses; only
@@ -30,9 +30,15 @@ firmware add-on for the Lumix **GX80/GX85/GX7 Mark II** (model `MC262`, fw 1.2/1
   (fw 1.4; ours is 1.5.1, so version-shifted).
 - **Service USB protocol `04da:2370` op `0x9b`/`0x9c`** is what NOVA's installer already
   speaks (`installer/project/gx80_policy_probe.py`) → reusable for the key dump.
-- Community reference: [`HNGSeries/lumix-g97-reverse`](https://github.com/HNGSeries/lumix-g97-reverse)
-  (same SoC generation, documents GX9 offsets). GX9 also has an update-policy
-  bypass-signature flag at RAM `0x83f1801a`.
+- Community references: [`HNGSeries/lumix-g97-reverse`](https://github.com/HNGSeries/lumix-g97-reverse)
+  (same SoC generation) and [`flickering-star/lumix-firmware-research`](https://github.com/flickering-star/lumix-firmware-research)
+  (fully decoded GX9 1.4+1.5; key location/fingerprint, memory maps, USB protocol, policy flag
+  `0x83f1801a`). GX9 runs **ThreadX on Cortex-A7**. 1.4 vs 1.5 differ in only 8 components.
+
+## Tools (offline, read-only)
+`developer/tools/gx9/gx9_updinfo.py` (UPD inspector) and `gx9_findkey.py` (AES key recovery
+from a RAM dump, by fingerprint or oracle). PC simulator builds via the command in
+[LESSONS.md](LESSONS.md).
 
 ## Rough roadmap
 - **Phase 0** (now): static analysis + get the GX9 key → decrypt `program`.

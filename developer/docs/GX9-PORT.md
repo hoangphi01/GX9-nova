@@ -112,6 +112,30 @@ facts from that write-up (GX9 firmware **1.4**; ours is **1.5.1**, so version-sh
 GX9 key/dump). It cannot be done purely offline from `GX9__V15.bin` alone. But the
 method, the USB protocol, the cipher, and even the approximate key offset are all known.
 
+### Update — GX9 is already fully decrypted by the community (key value not published)
+[`flickering-star/lumix-firmware-research`](https://github.com/flickering-star/lumix-firmware-research)
+(unmaintained archive) reports **both GX9 1.4 and 1.5 decoded completely** — all 35 nonempty
+components match their UPD plaintext hashes — using five-round AES-128-CBC, i.e. exactly NOVA's
+`aes5.py`. Concrete facts from `docs/gx9-firmware-decryption.md` and the `evidence/*.json`:
+- **Key confirmed at image offset `0x8d0284` / RAM `0x84750284`**; its **value is NOT published**
+  (only the SHA-256 fingerprint `527bb069f7940900…`, and the RAM dump that holds it is withheld).
+  So the blocker stands, but the location and a verifier are now exact.
+- Runtime is **ThreadX SMP on Cortex-A7** ("…RVDS Version G5.6.1.5.1") — same family as the GX80,
+  so the kernel-API *shape* should carry over even though addresses don't.
+- Program image RAM `0x83e80000..0x847f0000`; postboot service starts pb1 `0x847f0000`,
+  pb2 `0x84c30000`, pb3 `0x85370000`, pb4 `0x85390000`, pb5 `0x853b0000`; loader3 `0x80000000`.
+- **1.4 vs 1.5 differ in only 8 components** (`loader3`, `program`, `postboot1/2/5`, `eep_fix`,
+  `osdover`, `usbcharge`); the other 27 are byte-identical. Our image is **1.5.1**.
+- GX9 **update-policy flag `0x83f1801a`** (0 = require signature, 1 = bypass ECDSA) — a possible
+  alternate install route. P-256 signatures verify against the pubkey in the 1.4 program.
+- Panasonic's 1.4 download 404s but is mirrored (TousLesDrivers); `GX9__V14.bin` SHA-256
+  `e26e4b42…`, our `GX9__V15.bin` SHA-256 `c08354c9…`.
+- A GX9-specific offline decoder exists in that repo (`tools/gx9_update_decode.py`) but needs the
+  (unpublished) `--main-ram` dump that contains the key.
+
+These facts are mirrored into `developer/sdk/gx9.h` as known constants, and the full re-discovery
+list is in [GX9-RE-CHECKLIST.md](GX9-RE-CHECKLIST.md).
+
 ## Open items / next steps
 1. **Recover the GX9 AES-5 content key** (Phase 0 blocker). In order of effort:
    (a) search the community for a published GX9 key or plaintext dump (flickering-star /
@@ -125,6 +149,9 @@ method, the USB protocol, the cipher, and even the approximate key offset are al
    free-RAM load address for the NOVA payload) — Phase 2, needs care / hardware.
 
 ## Tooling
-Static analysis script (read-only, run against the git-ignored image, not committed with it):
-`gx9_phase0.py` in the session scratchpad — parses the directory and tries a key. If kept,
-it should move under `developer/tools/` and take the image path as an argument.
+Read-only, offline helpers live in [`developer/tools/gx9/`](../tools/gx9/):
+- `gx9_updinfo.py` — parse any UPD image and list components (used for the Phase 0 analysis above).
+- `gx9_findkey.py` — recover the AES-5 key from a RAM/program dump by fingerprint or UPD oracle.
+
+The NOVA **PC simulator** also builds and runs on this machine (proves the portable-C half ports
+unchanged); see [LESSONS.md](../../LESSONS.md) for the one-off fix the stale build script needed.

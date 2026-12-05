@@ -37,6 +37,21 @@ A naïve `grep` for hex addresses undercounts: many GX80 entry points are inside
 macros in `developer/sdk/gx80.h` and spread across `.inc` tables (`natmenu_table.inc` alone
 has ~870). Count across the whole `src/` tree, not just the SDK header, to size the work.
 
+### The PC simulator build script is stale — needs extra files/stubs
+`developer/host/readme_shots.py`'s `SRC` list no longer matches `src/`: `feat.c` now references
+symbols the list doesn't compile in (`c24_fix_extra` in `expo.c`, `g9cs_current_crc/file_crc/
+restore` in `g9_camset.c`, `nova_card_events`/`nova_fs_ok` in `fw.c`, `ui_wait` in `native.c`).
+Adding `expo.c`/`g9_camset.c` wholesale then *duplicates* symbols already stubbed in `sim.c`/
+`g9menu.c`. What works: keep the original `SRC` list and add a tiny host-stubs file defining just
+the missing symbols (`c24_fix_extra` is a global *variable*, not a function). Build command that
+succeeds on this machine (Apple Silicon, clang) is recorded in the commit; the sim then renders
+the NOVA home screen correctly. Lesson: the portable core is fine — the mock/stub layer just
+drifted; don't fix it by pulling in platform files.
+
+### Python < 3.12: no backslash inside an f-string expression
+`f"{x == b'a\x00'}"` is a SyntaxError on the system Python here. Compute the value into a plain
+variable first, then interpolate it. Hit this in `gx9_updinfo.py`.
+
 ## Tooling / environment notes
 - The shell's working directory can reset between commands here — always `cd` explicitly
   (or use absolute paths) in each command.
