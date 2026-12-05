@@ -20,6 +20,17 @@ firmware add-on for the Lumix **GX80/GX85/GX7 Mark II** (model `MC262`, fw 1.2/1
 | **Blocked on** | The **GX9 AES-5 key value**. It is confirmed at RAM `0x84750284` and verified by fingerprint `527bb069…`, but **no one has published the 16 bytes**. Still needs a GX9 body over USB service mode, or someone's dump. |
 | **Next step** | (a) Try to obtain the key value (ask flickering-star circles / find a dump); else (b) with a GX9 body, dump RAM over `04da:2370` near `0x84750284` and run `gx9_findkey.py` (fingerprint + oracle). Then decrypt `program` and start `sdk/gx9.h`. |
 
+### Offline work — DONE (everything possible without a GX9 body)
+- ☑ **Build + run the PC simulator** — compiles and renders the NOVA home screen on this
+  machine → the portable-C half of NOVA ports unchanged.
+- ☑ **Hunt the GX9 key** — located the community decode (flickering-star): exact key
+  offset + fingerprint known; the key *value* is not published (the remaining blocker).
+- ☑ **Phase 0 tooling** — `developer/tools/gx9/` (`gx9_updinfo.py`, `gx9_findkey.py`), tested.
+- ☑ **Port scaffolding** — `developer/sdk/gx9.h` skeleton + `developer/docs/GX9-RE-CHECKLIST.md`.
+
+Nothing more can progress offline. Everything below now waits on the GX9 AES key (→ a GX9
+body, or a published dump).
+
 ## Key facts established
 - **GX9 UPD container == GX80's** → installer packaging/verify/sign machinery reuses; only
   model code, key and patch offsets change.
