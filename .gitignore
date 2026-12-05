@@ -53,3 +53,6 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# Panasonic firmware images (never commit)
+GX9__V*.bin
