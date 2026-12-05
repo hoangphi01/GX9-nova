@@ -6,13 +6,26 @@
   </picture>
 </p>
 
-<h3 align="center">Film looks, Real-Time LUTs and cinema video for the Lumix GX80 / GX85 / GX7 Mark II</h3>
+<h3 align="center">Porting NOVA — film looks, Real-Time LUTs and cinema video — to the Panasonic Lumix GX9</h3>
 
 <p align="center">
-  <img alt="Cameras: DMC-GX80, GX85, GX7 Mark II" src="https://img.shields.io/badge/cameras-GX80%20%7C%20GX85%20%7C%20GX7%20Mk%20II-FEB518?style=flat-square">
-  <img alt="Firmware 1.2 and 1.3" src="https://img.shields.io/badge/firmware-1.2%20%C2%B7%201.3-555?style=flat-square">
-  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-orange?style=flat-square">
+  <img alt="Target camera: GX9 (model MC282)" src="https://img.shields.io/badge/target-GX9%20(MC282)-FEB518?style=flat-square">
+  <img alt="GX9 firmware 1.4 and 1.5" src="https://img.shields.io/badge/GX9%20firmware-1.4%20%C2%B7%201.5-555?style=flat-square">
+  <img alt="Status: porting, Phase 0" src="https://img.shields.io/badge/status-porting%20%C2%B7%20Phase%200-orange?style=flat-square">
+  <img alt="Based on NOVA by frxncyyy" src="https://img.shields.io/badge/based%20on-NOVA%20by%20frxncyyy-blueviolet?style=flat-square">
   <img alt="Licence: MIT + Commons Clause (not for sale)" src="https://img.shields.io/badge/licence-MIT%20%2B%20Commons%20Clause-blue?style=flat-square">
+</p>
+
+<p align="center">
+  <b>GX9 port:</b>
+  <a href="STATUS.md"><b>Status</b></a> ·
+  <a href="developer/docs/GX9-PORT.md"><b>Port notes</b></a> ·
+  <a href="developer/docs/GX9-RE-CHECKLIST.md"><b>Checklist</b></a> ·
+  <a href="LESSONS.md"><b>Lessons</b></a>
+</p>
+
+<p align="center">
+  <sub>Upstream NOVA (GX80 family) reference ↓</sub>
 </p>
 
 <p align="center">
@@ -33,6 +46,29 @@
 > **[STATUS.md](STATUS.md)**, **[developer/docs/GX9-PORT.md](developer/docs/GX9-PORT.md)**
 > and **[LESSONS.md](LESSONS.md)**. Everything below describes upstream NOVA for the GX80
 > family and stays as reference until the GX9 port replaces it.
+
+## GX9 port — progress (Phase 0)
+
+**Done so far (all offline, no GX9 body needed):**
+
+- ✅ Studied how upstream NOVA is built from the GX80 firmware (install prep, runtime hooks, the
+  v1.2→v1.3 relocation method) — and confirmed that method is GX80-only, not reusable cross-model.
+- ✅ Static analysis of `GX9__V15.bin`: the **UPD container is identical to the GX80's**, `program`
+  loads at `0x00080000`, 36 components, runtime is **ThreadX on Cortex-A7**.
+- ✅ **Built and ran the NOVA PC simulator** — it renders the NOVA home screen correctly, proving
+  the portable-C half of NOVA (renderer, menus, LUT/colour math, film DB, i18n) ports unchanged.
+- ✅ Located the community GX9 decode ([flickering-star](https://github.com/flickering-star/lumix-firmware-research)):
+  cipher is **5-round AES-128-CBC = NOVA's own `aes5.py`**; key at RAM `0x84750284`, fingerprint
+  `527bb069…`; GX9 1.4 and 1.5 both fully decoded.
+- ✅ Offline tooling [`developer/tools/gx9/`](developer/tools/gx9/), a `developer/sdk/gx9.h`
+  skeleton, and a [re-discovery checklist](developer/docs/GX9-RE-CHECKLIST.md).
+
+**🧱 Blocked on:** the **GX9 AES-5 key value** — its location and SHA-256 fingerprint are known,
+but the 16 bytes are not published. Needs a GX9 body over USB service mode (`04da:2370`, dump RAM
+near `0x84750284`), or someone's dump.
+
+**Next:** recover the key → decrypt `program` → fill `developer/sdk/gx9.h` → work the checklist
+(kernel API → loader → hooks → RAM map → native menu → install). Full detail in **[STATUS.md](STATUS.md)**.
 
 ---
 
