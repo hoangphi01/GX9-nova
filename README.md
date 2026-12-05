@@ -26,6 +26,16 @@
 
 ---
 
+> [!NOTE]
+> **This fork is focused on porting NOVA to the Panasonic Lumix GX9 (model `MC282`).**
+> It is based on the original NOVA by [frxncyyy](https://github.com/frxncyyy/nova), which
+> targets the GX80 / GX85 / GX7 Mark II. The GX9 port is early work in progress — see
+> **[STATUS.md](STATUS.md)**, **[developer/docs/GX9-PORT.md](developer/docs/GX9-PORT.md)**
+> and **[LESSONS.md](LESSONS.md)**. Everything below describes upstream NOVA for the GX80
+> family and stays as reference until the GX9 port replaces it.
+
+---
+
 **NOVA is a free add-on for the Panasonic Lumix DMC-GX80** (also sold as GX85 and GX7 Mark II). It lives on your SD
 card: when the card is in the camera, NOVA starts together with the camera and adds new menus, film simulations,
 LUTs and video modes. **Take the card out and you have a completely normal camera again.** NOVA never writes anything
